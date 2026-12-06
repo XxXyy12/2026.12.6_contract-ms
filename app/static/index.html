@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>合同智能归档</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --orange: #b45309;
+      --orange-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --blue-bg: #e0e7ff;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .page { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+    .hero { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 22px; }
+    .hero h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: .5px; }
+    .hero p { margin: 0; color: var(--muted); }
+    .hero .links { display: flex; gap: 12px; font-size: 14px; padding-top: 6px; white-space: nowrap; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .04);
+    }
+    .card h2 { margin: 0 0 16px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .step {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--blue-bg); color: var(--primary); font-size: 13px; font-weight: 700;
+    }
+    .drop {
+      border: 2px dashed #cbd5e1; border-radius: 12px; padding: 30px 20px;
+      text-align: center; background: #f8fafc; transition: .15s; cursor: pointer;
+    }
+    .drop.dragover { border-color: var(--primary); background: #eff6ff; }
+    .drop strong { color: var(--primary); }
+    .drop .icon { display: block; margin: 0 auto 6px; color: var(--primary); }
+    .file-meta { margin-top: 12px; font-size: 14px; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-top: 16px; }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+    input[type="text"], input[type="password"], select, textarea {
+      font: inherit; color: var(--ink); background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 9px; padding: 9px 11px; min-width: 230px;
+    }
+    textarea { min-width: 100%; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+    button {
+      font: inherit; font-weight: 600; border: none; border-radius: 9px;
+      padding: 10px 18px; cursor: pointer; transition: .15s;
+    }
+    button.primary { background: var(--primary); color: #fff; }
+    button.primary:hover { background: var(--primary-dark); }
+    button.danger { background: #fff; color: var(--red); border: 1px solid #fecaca; }
+    button.danger:hover { background: var(--red-bg); }
+    button.ghost { background: #f1f5f9; color: var(--ink); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .hint { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+    .progress { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: var(--primary); font-size: 14px; }
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid #bfdbfe; border-top-color: var(--primary);
+      border-radius: 50%; animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: var(--red-bg); color: var(--red); font-size: 14px; white-space: pre-wrap;
+    }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .metric { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .metric .k { font-size: 12px; color: var(--muted); }
+    .metric .v { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eef2ff; color: #3730a3; }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.orange { background: var(--orange-bg); color: var(--orange); }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+    .badge.gray { background: #f1f5f9; color: var(--muted); }
+    .section-title { font-size: 15px; font-weight: 700; margin: 20px 0 10px; }
+    .notice { border-radius: 10px; padding: 12px 14px; font-size: 14px; margin: 12px 0; }
+    .notice.ok { background: var(--green-bg); color: var(--green); }
+    .notice.warn { background: var(--orange-bg); color: var(--orange); }
+    .notice.bad { background: var(--red-bg); color: var(--red); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 13px; }
+    .errors { margin: 0; padding-left: 18px; }
+    .errors li { margin: 4px 0; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 14px; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; background: #f8fafc; }
+    .field-label { font-weight: 600; white-space: nowrap; }
+    .field-name { color: var(--muted); font-size: 12px; font-family: Consolas, monospace; }
+    .value { font-weight: 600; max-width: 320px; overflow-wrap: anywhere; }
+    .value.empty { color: var(--muted); font-weight: 400; font-style: italic; }
+    .reason { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .conf { font-weight: 700; font-size: 13px; }
+    .conf.high { color: var(--green); }
+    .conf.mid { color: var(--orange); }
+    .conf.low { color: var(--red); }
+    .src { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: var(--muted); }
+    .src.human { background: #ede9fe; color: #6d28d9; }
+    .src.llm { background: #e0f2fe; color: #0369a1; }
+    .evidence summary { cursor: pointer; color: var(--primary); font-size: 13px; }
+    .evidence blockquote {
+      margin: 6px 0 0; padding: 8px 10px; border-left: 3px solid #cbd5e1;
+      background: #f8fafc; color: #334155; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    details.audit { margin-top: 12px; }
+    details.audit > summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+    .audit-item { border-bottom: 1px dashed var(--border); padding: 8px 0; font-size: 13px; }
+    .audit-item .node { font-weight: 700; }
+    .audit-item pre { margin: 6px 0 0; padding: 8px; background: #f8fafc; border-radius: 6px; font-size: 12px; overflow: auto; max-height: 220px; }
+    .review-field { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fcfcfd; }
+    .review-field.issue { border-color: #fbbf24; background: #fffbeb; }
+    .review-field .head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+    .review-field .meta { color: var(--muted); font-size: 12px; }
+    .review-field textarea { width: 100%; margin-top: 4px; }
+    .actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .muted { color: var(--muted); }
+    .mono { font-family: Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      .hero { flex-direction: column; }
+      th:nth-child(4), td:nth-child(4) { display: none; }
+      input[type="text"], input[type="password"] { min-width: 0; width: 100%; }
+      .row { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="hero">
+    <div>
+      <h1>合同智能归档</h1>
+      <p>上传合同 → OCR / 解析 → 字段提取 → 自动校验 → 人工复核 → 归档检索</p>
+    </div>
+    <div class="links">
+      <a href="#history-card">已识别文件</a>
+      <a href="/docs" target="_blank" rel="noreferrer">API 文档</a>
+      <a href="/health" target="_blank" rel="noreferrer">系统状态</a>
+    </div>
+  </div>
+
+  <section class="card" id="upload-card">
+    <h2><span class="step">1</span>上传合同</h2>
+    <div class="drop" id="drop-zone">
+      <svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M12 16V4m0 0 4 4m-4-4L8 8" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
+      </svg>
+      点击选择文件，或把文件拖到这里<br />
+      <strong>PDF / DOCX / 图片 / TXT</strong>，单个文件 ≤ 30MB
+      <input type="file" id="file-input" accept=".pdf,.docx,.png,.jpg,.jpeg,.tif,.tiff,.txt" hidden />
+    </div>
+    <div class="file-meta" id="file-meta">尚未选择文件</div>
+
+    <div class="row">
+      <label class="field">
+        API Key
+        <input type="text" id="api-key" value="dev-reviewer-key" autocomplete="off" />
+      </label>
+      <button class="primary" id="upload-btn" disabled>开始识别</button>
+    </div>
+    <p class="hint">扫描版 PDF 会自动栅格化并 OCR；首次识别可能需要 10–40 秒。</p>
+
+    <div class="progress" id="progress" hidden>
+      <span class="spinner"></span>
+      <span id="progress-text">正在上传…</span>
+    </div>
+    <div class="error" id="error" hidden></div>
+  </section>
+
+  <section class="card" id="result-card" hidden>
+    <h2><span class="step">2</span>识别结果</h2>
+    <div class="badges" id="badges"></div>
+    <div class="summary-grid" id="summary"></div>
+    <div id="notices"></div>
+    <div id="ocr-box"></div>
+    <div id="issues-box"></div>
+    <div class="section-title">提取字段</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>字段</th><th>值</th><th>置信度</th><th>页码</th><th>来源</th><th>证据</th></tr>
+        </thead>
+        <tbody id="fields-body"></tbody>
+      </table>
+    </div>
+    <details class="audit">
+      <summary>审计轨迹</summary>
+      <div id="audit-body"></div>
+    </details>
+  </section>
+
+  <section class="card" id="review-card" hidden>
+    <h2><span class="step">3</span>人工复核</h2>
+    <div class="notice warn" id="review-reason"></div>
+    <div id="review-issues"></div>
+    <div class="row" style="margin-top:4px">
+      <label class="field">
+        合同类型
+        <select id="review-type">
+          <option value="purchase">采购合同 purchase</option>
+          <option value="service">服务合同 service</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint">只提交你修改过的字段；未修改的字段保持原文抽取结果。</p>
+    <div id="review-fields"></div>
+    <label class="field" style="margin-top:12px">
+      复核备注（可选）
+      <textarea id="review-comment" rows="2" placeholder="例如：已核对纸质原件"></textarea>
+    </label>
+    <div class="actions">
+      <button class="primary" id="approve-btn">通过并归档</button>
+      <button class="danger" id="reject-btn">拒绝</button>
+    </div>
+    <div class="error" id="review-error" hidden></div>
+  </section>
+
+  <section class="card" id="history-card">
+    <h2><span class="step">4</span>已识别的文件</h2>
+    <div class="row" style="margin-top:0; align-items:flex-end">
+      <label class="field" style="flex:1">
+        搜索
+        <input type="text" id="history-q" placeholder="标题 / 合同编号 / 甲乙方 / 文件名" />
+      </label>
+      <button class="ghost" id="history-refresh">刷新</button>
+    </div>
+    <div class="hint" id="history-status">正在加载…</div>
+    <div style="overflow-x:auto; margin-top:12px">
+      <table id="history-table" hidden>
+        <thead>
+          <tr><th>文件</th><th>类型</th><th>状态</th><th>归档时间</th><th></th></tr>
+        </thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  const FIELD_LABELS = {
+    contract_no: "合同编号", title: "合同名称", party_a: "甲方", party_b: "乙方",
+    signing_date: "签订日期", effective_date: "生效日期", expiry_date: "到期日期",
+    total_amount: "合同金额", currency: "币种", amount_in_words: "金额大写",
+    payment_terms: "付款方式", delivery_date: "交付日期", warranty_period: "质保期",
+    dispute_resolution: "争议解决", service_scope: "服务范围",
+    service_period_start: "服务开始日期", service_period_end: "服务结束日期",
+    sla: "服务水平 SLA", signatory_a: "甲方签署人", signatory_b: "乙方签署人",
+    party_a_credit_code: "甲方信用代码", party_b_credit_code: "乙方信用代码",
+    project_name: "项目名称", effective_condition: "生效条件",
+    acceptance_period: "验收期限", ip_ownership: "知识产权归属",
+    confidentiality_period: "保密期限", penalty_clause: "违约金条款",
+  };
+  const STATUS_LABELS = {
+    received: "已接收", ingested: "已接入", ocr_done: "OCR 完成", classified: "已识别类型",
+    schema_loaded: "模板已加载", extracted: "已提取", invalid: "校验未通过",
+    validated: "校验通过", confidence_scored: "置信度已评估", review_required: "待人工复核",
+    review_approved: "人工已通过", rejected: "已拒绝", archived: "已归档",
+    duplicate: "重复文件", failed: "失败", archive_failed: "归档失败",
+    retried: "已重试", retry_failed: "重试失败", extract_failed: "抽取失败",
+  };
+  const TYPE_LABELS = { purchase: "采购合同", service: "服务合同" };
+
+  const $ = (id) => document.getElementById(id);
+  const state = { file: null, threadId: "", payload: null, original: {}, busy: false };
+  let timer = null;
+
+  function esc(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function statusBadge(status) {
+    const label = STATUS_LABELS[status] || status || "未知";
+    let cls = "badge gray";
+    if (status === "archived") cls = "badge green";
+    else if (["review_required", "invalid", "duplicate", "archive_failed"].includes(status)) cls = "badge orange";
+    else if (["rejected", "failed"].includes(status)) cls = "badge red";
+    else if (status) cls = "badge";
+    return `<span class="${cls}">${esc(label)}</span>`;
+  }
+  function confidenceClass(value) {
+    const num = Number(value ?? 0);
+    if (num >= 0.8) return "high";
+    if (num >= 0.6) return "mid";
+    return "low";
+  }
+  function showError(message) {
+    const box = $("error");
+    box.textContent = message;
+    box.hidden = false;
+  }
+  function clearError() { $("error").hidden = true; $("error").textContent = ""; }
+
+  function setFile(file) {
+    if (!file) return;
+    const allowed = [".pdf", ".docx", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".txt"];
+    const suffix = file.name.toLowerCase().slice(file.name.lastIndexOf("."));
+    if (!allowed.includes(suffix)) {
+      showError(`不支持的文件格式：${suffix || "未知"}`);
+      return;
+    }
+    if (file.size > 30 * 1024 * 1024) {
+      showError("文件超过 30MB 限制");
+      return;
+    }
+    clearError();
+    state.file = file;
+    $("file-meta").textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+    $("upload-btn").disabled = false;
+  }
+
+  $("drop-zone").addEventListener("click", () => $("file-input").click());
+  $("file-input").addEventListener("change", (event) => setFile(event.target.files[0]));
+  ["dragenter", "dragover"].forEach((name) => {
+    $("drop-zone").addEventListener(name, (event) => {
+      event.preventDefault();
+      $("drop-zone").classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach((name) => {
+    $("drop-zone").addEventListener(name, (event) => {
+      event.preventDefault();
+      $("drop-zone").classList.remove("dragover");
+    });
+  });
+  $("drop-zone").addEventListener("drop", (event) => setFile(event.dataTransfer.files[0]));
+
+  function startProgress() {
+    let seconds = 0;
+    $("progress").hidden = false;
+    $("progress-text").textContent = "正在上传并执行工作流（OCR → 抽取 → 校验）…";
+    timer = setInterval(() => {
+      seconds += 1;
+      $("progress-text").textContent = `正在处理… 已用时 ${seconds} 秒`;
+    }, 1000);
+  }
+  function stopProgress() {
+    $("progress").hidden = true;
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+  function setBusy(busy) {
+    state.busy = busy;
+    $("upload-btn").disabled = busy || !state.file;
+    $("approve-btn").disabled = busy;
+    $("reject-btn").disabled = busy;
+  }
+
+  async function upload() {
+    if (!state.file || state.busy) return;
+    clearError();
+    state.payload = null;
+    $("review-card").hidden = true;
+    $("result-card").hidden = true;
+    setBusy(true);
+    startProgress();
+    try {
+      const form = new FormData();
+      form.append("file", state.file);
+      const response = await fetch("/api/files/upload", {
+        method: "POST",
+        headers: { "X-API-Key": $("api-key").value.trim() },
+        body: form,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || `请求失败（HTTP ${response.status}）`);
+      if (!data.result) throw new Error("任务已投递（Celery 模式），当前页面仅支持 TASK_MODE=inline 的同步结果展示。");
+      state.threadId = data.thread_id || data.result?.thread_id || "";
+      renderResult(data.result);
+      $("result-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (data.result?.status === "duplicate") {
+        const archived = await loadArchived(data.result.file_id, {
+          silent: true,
+          notice: "该文件此前已识别并归档；本次上传判定为重复，以下为历史结果。",
+        });
+        if (!archived) {
+          showError("该文件已归档，但读取历史详情失败，请在下方“已识别的文件”中重试。");
+        }
+      } else if (data.result?.status === "archived") {
+        loadHistory();
+      }
+    } catch (err) {
+      showError(err.message || String(err));
+    } finally {
+      stopProgress();
+      setBusy(false);
+    }
+  }
+  $("upload-btn").addEventListener("click", upload);
+
+  function renderResult(result) {
+    if (!result) {
+      $("result-card").hidden = true;
+      return;
+    }
+    state.threadId = result.thread_id || state.threadId;
+    state.payload = result.interrupt || null;
+
+    $("badges").innerHTML = [
+      statusBadge(result.status),
+      `<span class="badge">${esc(TYPE_LABELS[result.contract_type] || result.contract_type || "类型未知")}</span>`,
+      `<span class="badge gray">重试 ${Number(result.retry || 0)} 次</span>`,
+      result.review_required ? `<span class="badge orange">需人工复核</span>` : "",
+    ].join("");
+
+    const overall = result.confidence?.overall;
+    $("summary").innerHTML = [
+      metric("文件 ID", result.file_id || "-", "mono"),
+      metric("线程 ID", result.thread_id || "-", "mono"),
+      metric("模板版本", result.schema_version || "-"),
+      metric("整体置信度", overall === undefined || overall === null ? "-" : Number(overall).toFixed(2)),
+      metric("归档地址", result.archive_uri || "未归档", "mono"),
+    ].join("");
+
+    const notices = [];
+    if (result.history_notice) notices.push(`<div class="notice warn">${esc(result.history_notice)}</div>`);
+    if (result.status === "archived") notices.push(`<div class="notice ok">合同已归档，可在 /api/contracts 中检索。</div>`);
+    if (result.status === "duplicate") notices.push(`<div class="notice warn">该文件已存在，已跳过重复处理。</div>`);
+    if (result.status === "rejected") notices.push(`<div class="notice bad">人工复核已拒绝，未归档。</div>`);
+    if (result.review_required && !state.payload) {
+      notices.push(`<div class="notice warn">${esc(result.review_reason || "需要人工复核")}</div>`);
+    }
+    $("notices").innerHTML = notices.join("");
+
+    renderOcr(result.ocr_quality || {});
+    renderIssues(result);
+    renderFields(result.extracted || {});
+    renderAudit(result.audit_trail || []);
+    $("result-card").hidden = false;
+
+    if (state.payload) {
+      renderReview(state.payload, result);
+    } else {
+      $("review-card").hidden = true;
+    }
+  }
+
+  function metric(label, value, cls) {
+    return `<div class="metric"><div class="k">${esc(label)}</div><div class="v ${cls || ""}">${esc(value)}</div></div>`;
+  }
+
+  function renderOcr(quality) {
+    if (!quality || Object.keys(quality).length === 0) { $("ocr-box").innerHTML = ""; return; }
+    const engine = quality.params?.engine || (quality.reasons ? "" : "");
+    const parts = [
+      metric("OCR 引擎", engine || "-"),
+      metric("质量得分", quality.score ?? "-"),
+      metric("页数", quality.page_count ?? "-"),
+      metric("空页率", quality.empty_page_ratio !== undefined ? `${(Number(quality.empty_page_ratio) * 100).toFixed(0)}%` : "-"),
+      metric("乱码率", quality.garbage_ratio !== undefined ? `${(Number(quality.garbage_ratio) * 100).toFixed(1)}%` : "-"),
+      metric("OCR 尝试次数", quality.attempt ?? "-"),
+    ];
+    const hits = (quality.key_terms_found || []).map((term) => `<span class="chip">${esc(term)}</span>`).join("");
+    const reasons = (quality.reasons || []).map((reason) => `<li>${esc(reason)}</li>`).join("");
+    $("ocr-box").innerHTML = `
+      <div class="section-title">OCR 质量</div>
+      <div class="summary-grid">${parts.join("")}</div>
+      ${hits ? `<div class="chips">${hits}</div>` : ""}
+      ${reasons ? `<ul class="errors" style="margin-top:8px">${reasons}</ul>` : ""}
+    `;
+  }
+
+  function renderIssues(result) {
+    if (result.status === "duplicate") {
+      $("issues-box").innerHTML = `<div class="notice warn">该文件此前已识别，正在加载历史结果…</div>`;
+      return;
+    }
+    if (result.status === "failed") {
+      $("issues-box").innerHTML = `<div class="notice bad">${esc(result.review_reason || "文件处理失败")}</div>`;
+      return;
+    }
+    const missing = result.missing_fields || [];
+    const errors = result.validation_errors || [];
+    if (!missing.length && !errors.length) {
+      $("issues-box").innerHTML = `<div class="notice ok">覆盖、证据、规则三类校验全部通过。</div>`;
+      return;
+    }
+    const chips = missing.map((name) => `<span class="chip">${esc(FIELD_LABELS[name] || name)}</span>`).join("");
+    const list = errors.map((item) => {
+      const field = item.field ? `${FIELD_LABELS[item.field] || item.field}：` : "";
+      return `<li>${esc(field)}${esc(item.message || item.type || "")}</li>`;
+    }).join("");
+    $("issues-box").innerHTML = `
+      <div class="section-title">校验问题</div>
+      ${missing.length ? `<div class="notice warn">缺失字段：<div class="chips" style="margin-top:6px">${chips}</div></div>` : ""}
+      ${errors.length ? `<ul class="errors">${list}</ul>` : ""}
+    `;
+  }
+
+  function renderFields(extracted) {
+    const names = Object.keys(extracted);
+    if (!names.length) {
+      $("fields-body").innerHTML = `<tr><td colspan="6" class="muted">暂无字段结果（文件可能未通过接入/OCR）。</td></tr>`;
+      return;
+    }
+    $("fields-body").innerHTML = names.map((name) => {
+      const entry = extracted[name] || {};
+      const value = entry.value;
+      const hasValue = value !== null && value !== undefined && String(value).trim() !== "";
+      const evidence = entry.evidence_quote
+        ? `<details class="evidence"><summary>查看原文</summary><blockquote>${esc(entry.evidence_quote)}</blockquote></details>`
+        : `<span class="muted">—</span>`;
+      return `<tr>
+        <td><div class="field-label">${esc(FIELD_LABELS[name] || name)}</div><div class="field-name">${esc(name)}</div></td>
+        <td><div class="value ${hasValue ? "" : "empty"}">${hasValue ? esc(value) : "未提取"}</div>
+          ${!hasValue && entry.reason ? `<div class="reason">${esc(entry.reason)}</div>` : ""}</td>
+        <td><span class="conf ${confidenceClass(entry.confidence)}">${(Number(entry.confidence || 0)).toFixed(2)}</span></td>
+        <td>${entry.page ?? "-"}</td>
+        <td><span class="src ${esc(entry.source || "")}">${esc(entry.source || "-")}</span></td>
+        <td>${evidence}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderAudit(trail) {
+    if (!trail.length) { $("audit-body").innerHTML = `<p class="muted">暂无审计记录</p>`; return; }
+    $("audit-body").innerHTML = trail.map((item) => `
+      <div class="audit-item">
+        <span class="node">${esc(item.node)}</span>
+        <span class="badge ${item.status === "ok" ? "green" : item.status === "failed" ? "red" : "gray"}">${esc(item.status)}</span>
+        <span class="muted">attempt=${esc(item.attempt ?? 0)} · ${esc(item.ts || "")}</span>
+        ${item.detail ? `<pre>${esc(JSON.stringify(item.detail, null, 2))}</pre>` : ""}
+      </div>
+    `).join("");
+  }
+
+  function renderReview(payload, result) {
+    const issueFields = new Set([...(payload.missing_fields || []), ...(payload.validation_errors || []).map((e) => e.field).filter(Boolean)]);
+    const extracted = payload.extracted || result.extracted || {};
+    const names = Array.from(new Set([...Object.keys(extracted), ...(payload.missing_fields || [])]));
+    state.original = {};
+
+    $("review-reason").textContent = `需要人工复核：${payload.reason || result.review_reason || "低置信或校验未通过"}`;
+    $("review-type").value = payload.contract_type === "service" ? "service" : "purchase";
+
+    const issues = (payload.validation_errors || []).map((item) => {
+      const field = item.field ? `${FIELD_LABELS[item.field] || item.field}：` : "";
+      return `<li>${esc(field)}${esc(item.message || item.type || "")}</li>`;
+    }).join("");
+    $("review-issues").innerHTML = issues ? `<ul class="errors">${issues}</ul>` : "";
+
+    $("review-fields").innerHTML = names.map((name) => {
+      const entry = extracted[name] || {};
+      const value = entry.value === null || entry.value === undefined ? "" : String(entry.value);
+      state.original[name] = value;
+      const isIssue = issueFields.has(name) || value === "";
+      const evidence = entry.evidence_quote
+        ? `<div class="meta">证据：${esc(String(entry.evidence_quote).slice(0, 160))}${String(entry.evidence_quote).length > 160 ? "…" : ""}</div>`
+        : "";
+      return `<div class="review-field ${isIssue ? "issue" : ""}">
+        <div class="head">
+          <div><strong>${esc(FIELD_LABELS[name] || name)}</strong> <span class="field-name">${esc(name)}</span></div>
+          <div class="meta">置信度 ${(Number(entry.confidence || 0)).toFixed(2)} · 第 ${esc(entry.page ?? "-")} 页 · ${esc(entry.source || "-")}</div>
+        </div>
+        <textarea id="rf-${esc(name)}" rows="2" placeholder="未提取，可在此补录">${esc(value)}</textarea>
+        ${evidence}
+      </div>`;
+    }).join("");
+
+    $("review-error").hidden = true;
+    $("review-card").hidden = false;
+    $("review-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function submitReview(action) {
+    if (!state.threadId || state.busy) return;
+    const fields = {};
+    for (const [name, original] of Object.entries(state.original)) {
+      const input = document.getElementById(`rf-${name}`);
+      if (!input) continue;
+      const value = input.value;
+      if (value !== original) fields[name] = value;
+    }
+    const body = { action, fields };
+    const comment = $("review-comment").value.trim();
+    if (comment) body.comment = comment;
+    const chosenType = $("review-type").value;
+    if (state.payload && chosenType !== (state.payload.contract_type || "")) body.contract_type = chosenType;
+
+    setBusy(true);
+    $("review-error").hidden = true;
+    try {
+      const response = await fetch(`/api/review/${encodeURIComponent(state.threadId)}/resume`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": $("api-key").value.trim(),
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || `复核提交失败（HTTP ${response.status}）`);
+      $("review-comment").value = "";
+      renderResult(data);
+      if (data.status === "archived") loadHistory();
+    } catch (err) {
+      $("review-error").textContent = err.message || String(err);
+      $("review-error").hidden = false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  $("approve-btn").addEventListener("click", () => submitReview("approve"));
+  $("reject-btn").addEventListener("click", () => {
+    if (confirm("确认拒绝这份合同？拒绝后不会归档。")) submitReview("reject");
+  });
+
+  async function apiGet(path) {
+    const response = await fetch(path, {
+      headers: { "X-API-Key": $("api-key").value.trim() },
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || `请求失败（HTTP ${response.status}）`);
+    return data;
+  }
+
+  function archiveToResult(doc) {
+    return {
+      file_id: doc.file_id || "",
+      thread_id: doc.thread_id || "",
+      status: "archived",
+      contract_type: doc.contract_type || "",
+      schema_version: doc.schema_version || "",
+      confidence: doc.confidence || {},
+      ocr_quality: doc.ocr_quality || {},
+      missing_fields: doc.missing_fields || [],
+      validation_errors: doc.validation_errors || [],
+      extracted: doc.fields || doc.extracted || {},
+      review_required: false,
+      review_reason: "",
+      retry: doc.retry || 0,
+      archive_uri: doc.archive_uri || `archives/${doc.file_id || ""}.json`,
+      audit_trail: doc.audit_trail || [],
+      historical: true,
+      history_notice: "正在查看历史归档结果（只读）。",
+    };
+  }
+
+  async function loadArchived(fileId, options = {}) {
+    if (!fileId) return null;
+    try {
+      const doc = await apiGet(`/api/contracts/${encodeURIComponent(fileId)}`);
+      const result = archiveToResult(doc);
+      if (options.notice) result.history_notice = options.notice;
+      renderResult(result);
+      $("result-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      return result;
+    } catch (err) {
+      if (!options.silent) showError(`加载历史结果失败：${err.message || err}`);
+      return null;
+    }
+  }
+
+  async function loadHistory() {
+    const query = $("history-q").value.trim();
+    $("history-status").hidden = false;
+    $("history-status").textContent = "正在加载…";
+    $("history-table").hidden = true;
+    try {
+      const rows = await apiGet(`/api/contracts?q=${encodeURIComponent(query)}&limit=50`);
+      renderHistory(Array.isArray(rows) ? rows : []);
+    } catch (err) {
+      $("history-status").textContent = `加载失败：${err.message || err}`;
+    }
+  }
+
+  function renderHistory(rows) {
+    $("history-table").hidden = rows.length === 0;
+    $("history-status").hidden = rows.length > 0;
+    $("history-status").textContent = rows.length ? "" : "暂无已识别文件，先上传一份合同。";
+    $("history-body").innerHTML = rows.map((row) => {
+      const time = String(row.archived_at || row.updated_at || "").replace("T", " ").slice(0, 19);
+      return `<tr>
+        <td>
+          <div class="field-label">${esc(row.title || row.filename || row.file_id)}</div>
+          <div class="field-name">${esc(row.filename || row.file_id)}</div>
+        </td>
+        <td>${esc(TYPE_LABELS[row.contract_type] || row.contract_type || "-")}</td>
+        <td>${statusBadge(row.status || "archived")}</td>
+        <td>${esc(time || "-")}</td>
+        <td><button class="ghost" data-file-id="${esc(row.file_id)}">查看</button></td>
+      </tr>`;
+    }).join("");
+  }
+
+  $("history-body").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-file-id]");
+    if (button) {
+      loadArchived(button.dataset.fileId, { notice: "正在查看历史归档结果（只读）。" });
+    }
+  });
+  $("history-refresh").addEventListener("click", loadHistory);
+  $("history-q").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      loadHistory();
+    }
+  });
+  loadHistory();
+</script>
+</body>
+</html>

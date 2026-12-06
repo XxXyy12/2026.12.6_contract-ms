@@ -1,0 +1,23 @@
+{
+  "id": "purchase_001",
+  "contract_type": "purchase",
+  "file": "purchase_001.txt",
+  "expected": {
+    "contract_no": "CG-2024-001",
+    "title": "采购合同",
+    "party_a": "北京星辰科技有限公司",
+    "party_b": "上海云启设备有限公司",
+    "signing_date": "2024-03-01",
+    "effective_date": "2024-03-05",
+    "expiry_date": "2025-03-04",
+    "total_amount": "1200000",
+    "currency": "CNY",
+    "amount_in_words": "人民币壹佰贰拾万元整",
+    "payment_terms": "合同签订后30日内支付30%，验收合格后支付70%",
+    "delivery_date": "2024-04-15",
+    "warranty_period": "12个月",
+    "dispute_resolution": "提交北京仲裁委员会仲裁",
+    "signatory_a": "张三",
+    "signatory_b": "李四"
+  }
+}

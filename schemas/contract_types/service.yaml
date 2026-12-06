@@ -1,0 +1,183 @@
+type: service
+name: 服务合同
+version: v1
+description: 技术服务/咨询服务类合同，包含服务范围、服务期限、SLA 与费用条款。
+keywords:
+  - 服务合同
+  - 技术服务
+  - 咨询服务
+  - 服务协议
+  - 委托服务
+  - 服务方
+  - 服务费
+  - service
+rules:
+  date_order:
+    - [signing_date, effective_date, expiry_date]
+    - [service_period_start, service_period_end]
+  positive_amount:
+    - total_amount
+  currency_field: currency
+  amount_words_field: amount_in_words
+  party_fields: [party_a, party_b]
+fields:
+  - name: contract_no
+    label: 合同编号
+    type: string
+    required: true
+    aliases: [合同编号, 合同号, 编号, 协议编号]
+    description: 合同的唯一编号
+    pattern: '^[A-Za-z0-9\-_/]{3,64}$'
+  - name: title
+    label: 合同名称
+    type: string
+    required: true
+    aliases: [合同名称, 合同标题, 协议名称]
+    description: 合同标题
+  - name: party_a
+    label: 甲方（委托方）
+    type: string
+    required: true
+    aliases: [甲方, 委托方, 客户, 需求方]
+    description: 甲方/委托方全称
+    pii: true
+  - name: party_b
+    label: 乙方（服务方）
+    type: string
+    required: true
+    aliases: [乙方, 服务方, 受托方, 承接方]
+    description: 乙方/服务方全称
+    pii: true
+  - name: signing_date
+    label: 签订日期
+    type: date
+    required: true
+    aliases: [签订日期, 签署日期, 签约日期, 合同签订日期]
+    description: 合同签署日期，格式 YYYY-MM-DD
+  - name: effective_date
+    label: 生效日期
+    type: date
+    required: false
+    aliases: [生效日期, 生效时间, 起始日期]
+    description: 合同生效日期，格式 YYYY-MM-DD
+  - name: expiry_date
+    label: 到期日期
+    type: date
+    required: false
+    aliases: [到期日期, 终止日期, 有效期至, 截止日期]
+    description: 合同到期日期，格式 YYYY-MM-DD
+  - name: service_scope
+    label: 服务范围
+    type: text
+    required: true
+    aliases: [服务范围, 服务内容, 工作范围, 服务事项]
+    description: 服务内容与范围摘要
+  - name: service_period_start
+    label: 服务开始日期
+    type: date
+    required: false
+    aliases: [服务开始日期, 服务起始日期, 服务期开始]
+    description: 服务期开始日期，格式 YYYY-MM-DD
+  - name: service_period_end
+    label: 服务结束日期
+    type: date
+    required: false
+    aliases: [服务结束日期, 服务截止日期, 服务期结束]
+    description: 服务期结束日期，格式 YYYY-MM-DD
+  - name: total_amount
+    label: 服务费用
+    type: money
+    required: true
+    aliases: [服务费用, 服务费, 合同金额, 总金额, 费用合计, 总价]
+    description: 服务费用总额（数字，单位元）
+    pii: true
+  - name: currency
+    label: 币种
+    type: enum
+    required: false
+    aliases: [币种, 货币, 结算币种]
+    description: 币种，默认人民币
+    enum: [CNY, USD, EUR, HKD, JPY]
+  - name: amount_in_words
+    label: 金额大写
+    type: string
+    required: false
+    aliases: [金额大写, 大写金额, 人民币大写]
+    description: 金额的中文大写
+    pii: true
+  - name: payment_terms
+    label: 付款方式
+    type: text
+    required: false
+    aliases: [付款方式, 支付方式, 结算方式, 付款条件]
+    description: 付款条款摘要
+  - name: sla
+    label: 服务水平（SLA）
+    type: text
+    required: false
+    aliases: [服务水平, 服务标准, SLA, 响应时间]
+    description: 服务水平承诺或响应时效
+  - name: signatory_a
+    label: 甲方签署人
+    type: string
+    required: false
+    aliases: [甲方代表, 甲方签署人, 甲方法定代表人, 甲方授权代表]
+    description: 甲方签署人姓名
+    pii: true
+  - name: signatory_b
+    label: 乙方签署人
+    type: string
+    required: false
+    aliases: [乙方代表, 乙方签署人, 乙方法定代表人, 乙方授权代表]
+    description: 乙方签署人姓名
+    pii: true
+  - name: party_a_credit_code
+    label: 甲方信用代码
+    type: string
+    required: false
+    aliases: [甲方统一社会信用代码, 甲方信用代码, 甲方税号]
+    description: 甲方 18 位统一社会信用代码；原文没有则返回 null
+    pii: true
+  - name: party_b_credit_code
+    label: 乙方信用代码
+    type: string
+    required: false
+    aliases: [乙方统一社会信用代码, 乙方信用代码, 乙方税号]
+    description: 乙方 18 位统一社会信用代码；原文没有则返回 null
+    pii: true
+  - name: project_name
+    label: 项目名称
+    type: string
+    required: false
+    aliases: [项目名称, 项目名, 工程名称]
+    description: 合同涉及的具体项目名称；原文没有则返回 null
+  - name: effective_condition
+    label: 生效条件
+    type: text
+    required: false
+    aliases: [生效条件, 生效方式]
+    description: 合同生效的具体条件，逐字摘录，如"双方签字盖章之日起生效"；原文没有则返回 null
+  - name: acceptance_period
+    label: 验收期限
+    type: string
+    required: false
+    aliases: [验收期限, 验收时间, 验收周期, 验收要求]
+    description: 甲方组织验收或乙方整改的期限，如"10个工作日内"；原文没有则返回 null
+  - name: ip_ownership
+    label: 知识产权归属
+    type: text
+    required: false
+    aliases: [知识产权归属, 知识产权, 成果归属]
+    description: 定制开发成果或知识产权的归属方，如"归甲方所有"；原文没有则返回 null
+  - name: confidentiality_period
+    label: 保密期限
+    type: string
+    required: false
+    aliases: [保密期限, 保密期, 保密义务期限]
+    description: 保密义务的存续期限，如"终止后3年"；原文没有则返回 null
+  - name: penalty_clause
+    label: 违约金条款
+    type: text
+    required: false
+    aliases: [违约金条款, 违约金, 逾期违约金, 违约赔偿]
+    description: 逾期交付或违约的赔偿比例、金额限制，逐字摘录；原文没有则返回 null

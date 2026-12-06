@@ -1,0 +1,24 @@
+{
+  "id": "service_002",
+  "contract_type": "service",
+  "file": "service_002.txt",
+  "expected": {
+    "contract_no": "FW-2024-008",
+    "title": "技术服务合同",
+    "party_a": "深圳前海数据科技有限公司",
+    "party_b": "广州云智服务有限公司",
+    "signing_date": "2024-05-10",
+    "effective_date": "2024-05-15",
+    "expiry_date": "2025-05-14",
+    "service_scope": "为甲方提供数据中台运维与技术支持服务",
+    "service_period_start": "2024-05-15",
+    "service_period_end": "2025-05-14",
+    "total_amount": "480000",
+    "currency": "CNY",
+    "amount_in_words": "人民币肆拾捌万元整",
+    "payment_terms": "按季度支付，每季度末支付120000元",
+    "sla": "7x24小时响应，故障2小时内到场",
+    "signatory_a": "王五",
+    "signatory_b": "赵六"
+  }
+}

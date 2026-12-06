@@ -1,0 +1,22 @@
+[project]
+name = "contract-ms"
+version = "0.1.0"
+description = "合同管理系统 MVP：LangGraph 驱动的 OCR → 提取 → 校验 → 重试 → 人工复核 → 归档工作流"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
